@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semi-stdf-yms"
+version = "0.1.0"
+description = "High-speed STDF V4 to Apache Parquet ETL & DuckDB YMS Analytics Pipeline for Semiconductor OSAT/Fab"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pyarrow>=14.0.0",
+    "duckdb>=0.10.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+]
+
+[project.scripts]
+semi-yms = "semi_stdf_yms.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

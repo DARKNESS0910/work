@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>半導體 Fab × OSAT 痛點剖析與智慧系統優化架構藍圖</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #162033;
+      --card-border: #26334d;
+      --border: #2c3b59;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #38bdf8;
+      --primary-foreground: #082f49;
+      --link: #38bdf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #38bdf8;
+      --chart-2: #a78bfa;
+      --chart-3: #34d399;
+      --chart-4: #fbbf24;
+    }
+    html.light {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --link: #0284c7;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #0284c7;
+      --chart-2: #7c3aed;
+      --chart-3: #16a34a;
+      --chart-4: #d97706;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .pain-card[data-active="true"] {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .opt-card[data-highlight="true"] {
+      border-color: var(--chart-1);
+      box-shadow: 0 0 0 1px var(--chart-1);
+    }
+    .ecid-row[data-selected="true"] {
+      background-color: var(--content);
+      border-color: var(--primary);
+    }
+    .flow-node {
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .flow-node:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span class="px-2.5 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">
+              FAB × OSAT 智慧製造藍圖
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">
+              ECID 全流程串接 ・ YMS ・ VM / R2R / PdM ・ RTD
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            半導體核心痛點與智慧系統優化架構
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-3xl">
+            整合晶圓製造（Fab）與封裝測試（OSAT）瓶頸，透過晶粒識別碼（ECID）貫穿全流程數據，從單一痛點 MVP 起步，逐步推進至 AI 預測閉迴路控制。
+          </p>
+        </div>
+
+        <!-- Quick KPI Summary Strip + Theme Toggle -->
+        <div class="flex flex-col items-end gap-2 shrink-0">
+          <button type="button" id="theme-toggle-btn"
+            class="px-3 py-1 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">
+            切換淺色模式
+          </button>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2 text-center">
+              <div class="text-xs text-[var(--muted-foreground)]">痛點涵蓋域</div>
+              <div class="text-base font-bold text-[var(--foreground)] tabular-nums">Fab + OSAT</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2 text-center">
+              <div class="text-xs text-[var(--muted-foreground)]">核心優化支柱</div>
+              <div class="text-base font-bold text-[var(--primary)] tabular-nums">3 大引擎</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2 text-center">
+              <div class="text-xs text-[var(--muted-foreground)]">分階段演進</div>
+              <div class="text-base font-bold text-[var(--success)] tabular-nums">4 階段閉迴路</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-5 pt-4 border-t border-[var(--card-border)] flex flex-wrap gap-2" role="tablist" aria-label="架構視圖切換">
+        <button type="button" role="tab" aria-selected="true" data-tab="matrix"
+          class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] transition cursor-pointer">
+          1. 痛點 × 系統優化對照矩陣
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="ecid"
+          class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] transition cursor-pointer">
+          2. ECID 全流程數據串接 &amp; YMS 追溯
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="simulator"
+          class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] transition cursor-pointer">
+          3. 製程智慧化（VM / R2R / PdM）與 RTD 模擬
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="roadmap"
+          class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] transition cursor-pointer">
+          4. 分階段落地原則 &amp; MVP 規劃器
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: Pain Points x Optimization Matrix -->
+    <section id="panel-matrix" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3">
+        <div class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          點擊左側任一<span class="font-semibold text-[var(--foreground)]">核心痛點卡片</span>，右側將自動高亮對應的<span class="font-semibold text-[var(--foreground)]">智慧系統優化模組</span>與改善機制。
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="filter-all" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">全部顯示</button>
+          <button type="button" id="filter-fab" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer">僅看 Fab</button>
+          <button type="button" id="filter-osat" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer">僅看 OSAT</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Core Pain Points -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-[var(--foreground)]">核心痛點摘要（點擊項目互動追蹤）</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">8 項關鍵挑戰</span>
+          </div>
+
+          <!-- Fab Group -->
+          <div id="group-fab" class="space-y-2.5">
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+              <span class="w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+              晶圓製造（Fab）
+            </div>
+            <div id="fab-pain-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- OSAT Group -->
+          <div id="group-osat" class="space-y-2.5 pt-2">
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--chart-2)]">
+              <span class="w-2 h-2 rounded-full bg-[var(--chart-2)]"></span>
+              封裝與測試（OSAT）
+            </div>
+            <div id="osat-pain-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Right: Optimization Pillars & Detail -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-[var(--foreground)]">系統優化對應方案</h2>
+            <button type="button" id="clear-pain-btn" class="text-xs text-[var(--link)] hover:underline cursor-pointer">重置選取</button>
+          </div>
+
+          <!-- Active Pain Point Mapping Banner -->
+          <div id="pain-detail-banner" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="detail-domain-badge" class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--content)] border border-[var(--card-border)] text-[var(--primary)]">全覽模式</span>
+              <span id="detail-impact-tag" class="text-xs font-medium text-[var(--success)]">選擇左側痛點查看對應解法</span>
+            </div>
+            <h3 id="detail-title" class="text-sm font-bold text-[var(--foreground)]">已選取：系統優化總覽</h3>
+            <p id="detail-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              透過全流程數據串接（ECID + YMS）、製程與機台智慧化（VM / R2R / PdM）及排程測試加速（RTD + 自適應測試），協同解決先進製程與先進封裝的良率、產能與成本瓶頸。
+            </p>
+          </div>
+
+          <!-- 3 Optimization Pillars -->
+          <div id="optimization-cards" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ECID End-to-End Traceability & YMS -->
+    <section id="panel-ecid" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">ECID 單顆晶粒全流程數據串接架構</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">以晶粒識別碼（ECID）為唯一主鍵，綁定 Fab 製程履歷、CP 針測、OSAT 封裝參數與 FT 測試結果，提供 YMS 跨站回溯與自動扣留（Auto-HOLD）。</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--content)] border border-[var(--card-border)] text-[var(--primary)] shrink-0">
+            主鍵：Die ECID
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-stretch">
+          <div class="flow-node bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[var(--chart-1)]">01 ・ Fab 製程</span>
+              <span class="text-xs text-[var(--muted-foreground)]">Lot / Wafer</span>
+            </div>
+            <div class="text-xs font-semibold text-[var(--foreground)]">微影・蝕刻・沉積</div>
+            <p class="text-xs text-[var(--muted-foreground)]">感測器波形（FDC）、機台腔體參數、VM 虛擬量測值與 R2R 微調記錄。</p>
+          </div>
+
+          <div class="flow-node bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[var(--chart-2)]">02 ・ CP 針測</span>
+              <span class="text-xs text-[var(--muted-foreground)]">Die (X,Y)</span>
+            </div>
+            <div class="text-xs font-semibold text-[var(--foreground)]">晶圓級電性與 ECID 寫入</div>
+            <p class="text-xs text-[var(--muted-foreground)]">燒錄/讀取 ECID，記錄晶圓圖譜（Wafer Map）、漏電流與早期異常剔除。</p>
+          </div>
+
+          <div class="flow-node bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[var(--chart-3)]">03 ・ OSAT 封裝</span>
+              <span class="text-xs text-[var(--muted-foreground)]">Substrate / Strip</span>
+            </div>
+            <div class="text-xs font-semibold text-[var(--foreground)]">異質整合與微凸塊接合</div>
+            <p class="text-xs text-[var(--muted-foreground)]">ECID 關聯載板位置，追蹤回流焊溫度曲線、翹曲量（Warpage）與底填膠參數。</p>
+          </div>
+
+          <div class="flow-node bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[var(--chart-4)]">04 ・ FT 終測</span>
+              <span class="text-xs text-[var(--muted-foreground)]">Package ID</span>
+            </div>
+            <div class="text-xs font-semibold text-[var(--foreground)]">高頻・功耗・自適應測試</div>
+            <p class="text-xs text-[var(--muted-foreground)]">依上游 Fab/CP 風險分數動態調整測試項目（Adaptive Test），縮短測試工時。</p>
+          </div>
+
+          <div class="flow-node bg-[var(--content)] border border-[var(--primary)] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[var(--primary)]">05 ・ YMS 中樞</span>
+              <span class="text-xs text-[var(--success)]">即時閉迴路</span>
+            </div>
+            <div class="text-xs font-semibold text-[var(--foreground)]">跨站回溯 &amp; Auto-HOLD</div>
+            <p class="text-xs text-[var(--muted-foreground)]">FT 異常即時反查同批 Fab 腔體/微影漂移，觸發同源在製品自動扣留與告警。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[var(--foreground)]">YMS 晶粒履歷模擬檢索</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">點擊 ECID 檢視追溯鏈</span>
+          </div>
+          <div id="ecid-list" class="space-y-2"></div>
+        </div>
+
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--card-border)]">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">追蹤目標晶粒</div>
+              <div id="ecid-detail-id" class="text-base font-mono font-bold text-[var(--foreground)]"></div>
+            </div>
+            <span id="ecid-detail-status" class="px-2.5 py-1 rounded-full text-xs font-semibold"></span>
+          </div>
+
+          <div id="ecid-timeline" class="space-y-3"></div>
+
+          <div id="ecid-yms-action" class="rounded-lg p-3.5 border text-xs space-y-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Process Intelligence & Scheduling Simulator -->
+    <section id="panel-simulator" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">製程智慧化：VM 虛擬量測 × R2R 跑批控制 × PdM</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">模擬微影/蝕刻機台隨運行批數產生腔體漂移時，R2R 動態微調與 PdM 預警如何穩定關鍵尺寸（CD）良率。</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5">
+            <label class="space-y-1 block">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">腔體老化漂移強度</span>
+                <span id="drift-val" class="font-mono font-semibold text-[var(--foreground)] tabular-nums">中等 (1.2x)</span>
+              </div>
+              <input id="drift-slider" type="range" min="0.5" max="2.5" step="0.1" value="1.2" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </label>
+
+            <label class="flex items-center justify-between sm:justify-start gap-2.5 text-xs cursor-pointer pt-1">
+              <input id="r2r-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+              <span>啟用 VM + R2R 動態微調</span>
+            </label>
+
+            <label class="flex items-center justify-between sm:justify-start gap-2.5 text-xs cursor-pointer pt-1">
+              <input id="pdm-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--success)] cursor-pointer" />
+              <span>啟用 PdM 預測性維護</span>
+            </label>
+          </div>
+
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3">
+            <canvas id="r2r-chart" class="w-full" style="height: 240px;"></canvas>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3">
+              <div class="text-xs text-[var(--muted-foreground)]">規格內良率估算</div>
+              <div id="sim-yield" class="text-lg font-bold text-[var(--success)] tabular-nums mt-0.5">98.4%</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3">
+              <div class="text-xs text-[var(--muted-foreground)]">量測抽檢成本降幅</div>
+              <div id="sim-metrology" class="text-lg font-bold text-[var(--primary)] tabular-nums mt-0.5">-42%</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3">
+              <div class="text-xs text-[var(--muted-foreground)]">機台狀態 / PdM 建議</div>
+              <div id="sim-pdm-status" class="text-xs font-semibold text-[var(--foreground)] mt-1">RUL 86h ・ 健康運行</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">排程與測試加速：RTD × 自適應測試</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">切換優化模組以比較瓶頸機台 Q-Time 違規率與高階晶片 FT 測試工時。</p>
+          </div>
+
+          <div class="space-y-2.5 bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5">
+            <label class="flex items-center justify-between text-xs cursor-pointer">
+              <div>
+                <div class="font-semibold text-[var(--foreground)]">RTD 即時派工（Real-Time Dispatching）</div>
+                <div class="text-[var(--muted-foreground)]">動態平衡微影/先進封裝瓶頸排隊，嚴控 Q-Time 上限</div>
+              </div>
+              <input id="rtd-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] cursor-pointer shrink-0 ml-2" />
+            </label>
+            <div class="border-t border-[var(--card-border)]"></div>
+            <label class="flex items-center justify-between text-xs cursor-pointer">
+              <div>
+                <div class="font-semibold text-[var(--foreground)]">自適應測試 &amp; 早期失效剔除</div>
+                <div class="text-[var(--muted-foreground)]">低風險晶粒跳過冗餘測項，高風險晶粒早期止損剔除</div>
+              </div>
+              <input id="adaptive-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] cursor-pointer shrink-0 ml-2" />
+            </label>
+          </div>
+
+          <div class="space-y-3.5 pt-1">
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">瓶頸機台平均等待時間</span>
+                <span id="metric-queue-txt" class="font-mono font-semibold text-[var(--foreground)] tabular-nums">1.8 小時 (-58%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
+                <div id="bar-queue" class="h-full rounded-full transition-all duration-300" style="width: 42%; background-color: var(--chart-1);"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">Q-Time 超時異常率</span>
+                <span id="metric-qtime-txt" class="font-mono font-semibold text-[var(--success)] tabular-nums">0.6%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
+                <div id="bar-qtime" class="h-full rounded-full transition-all duration-300" style="width: 12%; background-color: var(--success);"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">單顆高階晶片 FT 測試工時</span>
+                <span id="metric-testtime-txt" class="font-mono font-semibold text-[var(--primary)] tabular-nums">64 秒 (-32%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
+                <div id="bar-testtime" class="h-full rounded-full transition-all duration-300" style="width: 68%; background-color: var(--chart-2);"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">無效封裝測試浪費（早期剔除攔截）</span>
+                <span id="metric-scrap-txt" class="font-mono font-semibold text-[var(--foreground)] tabular-nums">極低 (攔截率 91%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
+                <div id="bar-scrap" class="h-full rounded-full transition-all duration-300" style="width: 15%; background-color: var(--chart-3);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3 text-xs text-[var(--muted-foreground)] leading-relaxed">
+            <span class="font-semibold text-[var(--foreground)]">協同效應：</span>
+            RTD 縮短在製品（WIP）等待並確保製程窗口一致，而自適應測試結合 ECID 履歷能在維持 DPPM 品質的前提下釋放測試機台產能。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Phased Rollout & MVP Planner -->
+    <section id="panel-roadmap" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">分階段落地原則：從單一痛點 MVP 到 AI 閉迴路</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">堅持「先採建議預警（Human-in-the-Loop），驗證準確度後再逐步自動化」，避免一次性全面接管機台帶來的生產風險。</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--content)] border border-[var(--card-border)] text-[var(--warning)] shrink-0">
+            安全演進原則：建議預警 → 輔助決策 → 自動閉迴路
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="stage-cards"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-[var(--foreground)]">單一痛點 MVP 落地生成器</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">選擇貴廠目前最迫切的單一痛點，檢視建議的最小可行方案（MVP）起手式與四階段驗收指標。</p>
+          </div>
+          <select id="mvp-select" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+            <option value="litho">Fab：微影/蝕刻良率爬坡困難（建議 MVP）</option>
+            <option value="qtime">Fab / OSAT：瓶頸機台排隊與 Q-Time 超時</option>
+            <option value="warpage">OSAT：異質封裝翹曲與微凸塊開路回溯</option>
+            <option value="testcost">OSAT：高階晶片測試項目多、工時與成本攀升</option>
+          </select>
+        </div>
+
+        <div id="mvp-output" class="grid grid-cols-1 lg:grid-cols-12 gap-4"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ---------- Theme Switcher ----------
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.classList.toggle('light');
+      themeBtn.textContent = isLight ? '切換深色模式' : '切換淺色模式';
+      window.dispatchEvent(new Event('themechange'));
+    });
+
+    // ---------- Data Models ----------
+    const PAIN_POINTS = [
+      {
+        id: 'fab-yield',
+        domain: 'fab',
+        domainLabel: 'Fab 晶圓製造',
+        title: '微影與蝕刻逼近物理極限',
+        summary: '製程窗口極窄，微細變異導致良率爬坡困難。',
+        impact: '良率爬坡加速 + 關鍵尺寸穩定',
+        optimizations: ['ecid-yms', 'vm-r2r'],
+        detail: '透過感測器波形結合虛擬量測（VM）即時推估每片晶圓的關鍵尺寸（CD），並由跑批控制（R2R）動態微調曝光/蝕刻配方；異常批次透過 ECID 與 YMS 快速定位問題腔體。'
+      },
+      {
+        id: 'fab-capex',
+        domain: 'fab',
+        domainLabel: 'Fab 晶圓製造',
+        title: '先進節點資本支出與折舊高',
+        summary: 'EUV 等高價機台閒置或非計畫停機代價極高。',
+        impact: '提升機台 OEE、降低非計畫停機',
+        optimizations: ['vm-r2r', 'rtd-test'],
+        detail: '以預測性維護（PdM）監控幫浦、射頻電源與光學模組衰退趨勢，避開突發故障；同時利用 RTD 即時派工壓縮瓶頸機台空等時間，最大化高折舊設備稼動率。'
+      },
+      {
+        id: 'fab-power',
+        domain: 'fab',
+        domainLabel: 'Fab 晶圓製造',
+        title: '高算力功耗密度與供電散熱瓶頸',
+        summary: '晶片熱點與供電壓降（IR Drop）影響晶圓良率與可靠度。',
+        impact: '電熱異常跨站關聯與早期篩除',
+        optimizations: ['ecid-yms', 'rtd-test'],
+        detail: '將 Fab 電性特徵與 CP 針測功耗熱點資料寫入 ECID 履歷，結合 YMS 跨站分析供電網路變異，並於早期測試剔除高漏電/熱異常晶粒，避免流入高成本封裝。'
+      },
+      {
+        id: 'fab-global',
+        domain: 'fab',
+        domainLabel: 'Fab 晶圓製造',
+        title: '跨國擴廠供應鏈與營運成本高',
+        summary: '跨廠區製程複製（Copy Exactly）與遠端調校難度大。',
+        impact: '標準化數位分身與跨廠 YMS 協同',
+        optimizations: ['ecid-yms', 'vm-r2r'],
+        detail: '建立標準化 ECID/YMS 數據模型與統一的 VM/R2R 演算法基線，減少對駐廠資深工程師的依賴，加快海外新廠良率複製與跨廠品質一致性追蹤。'
+      },
+      {
+        id: 'osat-cap',
+        domain: 'osat',
+        domainLabel: 'OSAT 封裝測試',
+        title: '先進封裝產能緊繃、交期長',
+        summary: 'CoWoS / 2.5D/3D 設備瓶頸嚴重，在製品排隊與 Q-Time 風險高。',
+        impact: '瓶頸排程優化與交期可控',
+        optimizations: ['rtd-test', 'vm-r2r'],
+        detail: '導入 RTD 即時派工協調多段封裝瓶頸站點並嚴守 Q-Time 限制；配合 PdM 預防關鍵壓合/回流機台突發停機，穩定先進封裝交期。'
+      },
+      {
+        id: 'osat-cte',
+        domain: 'osat',
+        domainLabel: 'OSAT 封裝測試',
+        title: '異質材質熱膨脹失配（CTE）',
+        summary: '易引發基板翹曲、微凸塊開路（Micro-bump Open）與分層。',
+        impact: '封裝應力預警與異常自動扣留',
+        optimizations: ['ecid-yms', 'vm-r2r'],
+        detail: '在封裝段透過感測器監控壓合溫度、壓力與翹曲趨勢（VM），發現偏移即預警並由 YMS 依 ECID 關聯同批基板與回流爐曲線，觸發自動扣留（Auto-HOLD）。'
+      },
+      {
+        id: 'osat-rf',
+        domain: 'osat',
+        domainLabel: 'OSAT 封裝測試',
+        title: '高頻傳輸與散熱難度提高',
+        summary: '高速介面損耗與熱阻升高，失效邊界更難界定。',
+        impact: '跨站履歷定位高頻/散熱失效根因',
+        optimizations: ['ecid-yms', 'rtd-test'],
+        detail: '透過 ECID 串接導熱介面材料（TIM）貼合參數、微凸塊共面度與 FT 高頻測試眼圖數據，在 YMS 中找出隱性製程偏移與熱阻惡化關聯。'
+      },
+      {
+        id: 'osat-test',
+        domain: 'osat',
+        domainLabel: 'OSAT 封裝測試',
+        title: '高階晶片測試項目與成本攀升',
+        summary: 'AI/HPC 晶片測項繁多，測試機台佔用時間與成本劇增。',
+        impact: '大幅縮短 FT 工時與釋放測試產能',
+        optimizations: ['ecid-yms', 'rtd-test'],
+        detail: '利用 ECID 帶入 Fab 與 CP 健康分數，導入自適應測試（Adaptive Testing）動態精簡穩定晶粒測項，並以早期失效剔除避免對不良品執行冗長測試。'
+      }
+    ];
+
+    const OPTIMIZATIONS = [
+      {
+        id: 'ecid-yms',
+        badge: '支柱一・數據底座',
+        title: '全流程數據串接（ECID × YMS）',
+        colorVar: 'var(--chart-1)',
+        points: [
+          '以晶粒識別碼（ECID）綁定 Fab 製程、CP 針測與 OSAT 封裝/FT 測試完整履歷。',
+          '良率管理系統（YMS）支援跨站根因回溯，精準鎖定特定機台、腔體或載板批次。',
+          '設定品質門檻規則，一旦偵測群聚失效立即觸發異常自動扣留（Auto-HOLD）。'
+        ]
+      },
+      {
+        id: 'vm-r2r',
+        badge: '支柱二・智慧控制',
+        title: '製程與機台智慧化（VM × R2R × PdM）',
+        colorVar: 'var(--chart-2)',
+        points: [
+          '整合機台感測器數據（FDC）與虛擬量測（VM），彌補物理量測抽檢延遲。',
+          '跑批控制（R2R）依據 VM 預測結果動態微調下一批機台配方參數，收斂製程漂移。',
+          '預測性維護（PdM）追蹤關鍵零組件健康度與剩餘壽命，大幅降低非計畫停機。'
+        ]
+      },
+      {
+        id: 'rtd-test',
+        badge: '支柱三・流速與成本',
+        title: '排程與測試加速（RTD × 自適應測試）',
+        colorVar: 'var(--chart-3)',
+        points: [
+          '即時派工（RTD）動態分配瓶頸機台負載，緩解排隊擁塞並防止 Q-Time 超時報廢。',
+          '自適應測試依上游晶粒品質分級調整測項組合，縮短高階晶片測試工時。',
+          '強化早期失效剔除機制，在低成本站點攔截潛在不良品，節省後續封測資源。'
+        ]
+      }
+    ];
+
+    const ECID_SAMPLES = [
+      {
+        id: 'ECID-N3E-W14-X22Y09',
+        lot: 'LOT-A8842 / Wafer #14',
+        status: 'PASS（自適應減測放行）',
+        statusType: 'success',
+        summary: 'Fab 與 CP 表現極佳，FT 啟用自適應減測節省 34% 工時。',
+        steps: [
+          { stage: 'Fab 微影/蝕刻', detail: 'Chamber-B2 ・ VM 預測 CD 偏差 +0.1nm（規格 ±1.5nm），R2R 自動微調劑量 +0.4%。', tag: '正常', type: 'success' },
+          { stage: 'CP 針測', detail: '寫入 ECID ・ Vdd_min 與 IDDQ 處於黃金分佈區，風險評分 0.04（低風險）。', tag: '黃金晶粒', type: 'success' },
+          { stage: 'OSAT 先進封裝', detail: 'CoWoS 基板 S-19 ・ 翹曲量 28μm，微凸塊共面度正常，RTD Q-Time 耗時 1.1h（上限 4h）。', tag: '正常', type: 'success' },
+          { stage: 'FT 終測', detail: '依低風險標記套用 Adaptive Test Profile B，跳過冗餘老化掃描，測試耗時 58s（原 88s）。', tag: '加速放行', type: 'primary' }
+        ],
+        ymsAction: 'YMS 決策：完整履歷歸檔，反饋「Chamber-B2 + S-19」作為良率基準樣本。'
+      },
+      {
+        id: 'ECID-N3E-W14-X18Y31',
+        lot: 'LOT-A8842 / Wafer #14',
+        status: 'AUTO-HOLD（YMS 跨站自動扣留）',
+        statusType: 'error',
+        summary: 'FT 出現高頻通道開路，YMS 跨站回溯鎖定封裝回流爐溫區偏移。',
+        steps: [
+          { stage: 'Fab 微影/蝕刻', detail: 'Chamber-B2 ・ 製程參數正常，R2R 補償穩定。', tag: '正常', type: 'success' },
+          { stage: 'CP 針測', detail: '基本電性 Pass，但晶圓邊緣應力指標偏高（風險評分 0.42）。', tag: '邊緣注意', type: 'warning' },
+          { stage: 'OSAT 先進封裝', detail: 'Reflow Zone-4 偵測溫差偏移 +4.8°C，結合 CTE 失配引發微凸塊局部翹曲 69μm。', tag: '製程偏移', type: 'warning' },
+          { stage: 'FT 終測', detail: 'HBM 高頻通道訊號開路（Micro-bump Open）失效。', tag: 'FAIL', type: 'error' }
+        ],
+        ymsAction: 'YMS 自動行動：透過 ECID 跨站比對同批經過 Reflow Zone-4 的 38 顆在製品，已執行 Auto-HOLD 並發送 PdM 檢修告警予封裝設備團隊。'
+      },
+      {
+        id: 'ECID-N3E-W09-X05Y14',
+        lot: 'LOT-A8839 / Wafer #09',
+        status: 'EARLY SCREENED（早期失效剔除）',
+        statusType: 'warning',
+        summary: '於 CP 階段結合 Fab FDC 特徵提前攔截，避免進入昂貴先進封裝。',
+        steps: [
+          { stage: 'Fab 微影/蝕刻', detail: 'Etch Chamber-A1 偵測射頻反射功率異常尖峰（PdM 預警 RUL 剩餘 14 小時）。', tag: '機台預警', type: 'warning' },
+          { stage: 'CP 針測', detail: '高算力邏輯區漏電流偏高 + 供電壓降邊界異常，判定高潛在早期失效率。', tag: '早期剔除', type: 'error' },
+          { stage: 'OSAT 先進封裝', detail: '已於晶圓切割前標記為 Ink/Skip，未消耗 CoWoS 中介層與載板產能。', tag: '節省成本', type: 'primary' },
+          { stage: 'FT 終測', detail: '不執行（已在前段止損）。', tag: '已攔截', type: 'primary' }
+        ],
+        ymsAction: 'YMS 決策：通知 Fab 排程於本批結束後對 Etch Chamber-A1 進行 PdM 預防性保養，並累計節省高階封裝與測試成本。'
+      }
+    ];
+
+    const STAGES = [
+      {
+        num: 'Stage 1',
+        title: '資料連通',
+        sub: 'Data Connectivity',
+        mode: '基礎建設',
+        desc: '打通機台 SECS/GEM、FDC 感測器、CP/FT 測試機與 MES，建立以 ECID 為核心的跨站關聯資料湖。',
+        deliverable: '單顆晶粒可完整查詢 Fab→OSAT 履歷'
+      },
+      {
+        num: 'Stage 2',
+        title: '即時監控',
+        sub: 'Real-Time Monitoring',
+        mode: '建議預警（人審）',
+        desc: '建置 YMS 跨站看板、Q-Time 倒數預警與 VM 虛擬量測趨勢圖，系統僅輸出異常建議，由工程師確認處置。',
+        deliverable: '異常發現時間從數天縮短至分鐘級'
+      },
+      {
+        num: 'Stage 3',
+        title: '規則自動化',
+        sub: 'Rule Automation',
+        mode: '有限授權自動執行',
+        desc: '將成熟規則轉為自動動作：YMS 跨站群聚失效 Auto-HOLD、RTD 瓶頸規則派工、CP 早期失效自動剔除。',
+        deliverable: '減少人為漏判與 Q-Time 報廢損失'
+      },
+      {
+        num: 'Stage 4',
+        title: 'AI 預測閉迴路',
+        sub: 'AI Closed-Loop',
+        mode: '動態自適應閉迴路',
+        desc: 'VM 結合 R2R 自動微調機台配方、PdM 自動觸發保養派工、FT 依 AI 風險分數自動切換自適應測項。',
+        deliverable: '持續自主收斂良率變異與測試成本'
+      }
+    ];
+
+    const MVP_PLANS = {
+      litho: {
+        title: 'Fab：微影/蝕刻良率爬坡困難',
+        scope: '鎖定單一關鍵瓶頸層（如 Critical Etch / EUV Layer）的 2~4 台主機台，串接 FDC 感測器與物理量測結果。',
+        guardrail: 'Stage 2~3 先讓 VM/R2R 輸出「建議配方微調量」於工程師介面，連續 30 批預測誤差 < 0.3nm 後再開放自動下發機台。',
+        phases: [
+          { stage: '1. 資料連通', task: '採集蝕刻腔體壓力/RF 功率波形與量測 CD 值，綁定 Wafer ID/ECID。' },
+          { stage: '2. 即時監控', task: '上線 VM 即時推估每片晶圓 CD，超出警戒線發送預警通知工程師。' },
+          { stage: '3. 規則自動化', task: 'VM 偵測連續 3 片偏離時自動鎖機確認，並同步在 YMS 標記同腔體在製品。' },
+          { stage: '4. AI 閉迴路', task: '啟用 R2R 模型自動微調下一批蝕刻時間與氣體流量，並連動 PdM 排程清腔。' }
+        ]
+      },
+      qtime: {
+        title: 'Fab / OSAT：瓶頸機台排隊與 Q-Time 超時',
+        scope: '聚焦單一跨站高風險 Q-Time 區段（如蝕刻後清洗、或先進封裝貼合前待機），整合 MES 在製品位置與機台狀態。',
+        guardrail: '初期由 RTD 產生「建議派工優先序清單」供線邊人員點選執行，驗證無誤後再改為自動派工指令。',
+        phases: [
+          { stage: '1. 資料連通', task: '即時同步 MES Lot/Strip 進站時間、機台稼動狀態與剩餘 Q-Time。' },
+          { stage: '2. 即時監控', task: '建立瓶頸站點視覺化排隊看板，剩餘時間 < 30% 亮黃燈、< 15% 紅燈預警。' },
+          { stage: '3. 規則自動化', task: '導入 RTD 派工規則：高 Q-Time 風險批優先插單，機台故障時自動重算路徑。' },
+          { stage: '4. AI 閉迴路', task: '結合 PdM 機台可用度預測與未來 4 小時到站量預測，進行動態全域排程。' }
+        ]
+      },
+      warpage: {
+        title: 'OSAT：異質封裝翹曲與微凸塊開路回溯',
+        scope: '針對單一高階異質封裝產品線，打通 CP 圖譜、封裝回流焊曲線、翹曲量測與 FT 測試結果。',
+        guardrail: '初期由 YMS 列出疑似受影響 ECID 名單與扣留建議，由品保確認後執行 HOLD，逐步過渡至自動扣留。',
+        phases: [
+          { stage: '1. 資料連通', task: '建立晶粒 ECID 與封裝載板條碼（Substrate 2D Code）及爐溫曲線之雙向綁定。' },
+          { stage: '2. 即時監控', task: '於 YMS 即時呈現不同載板區位與回流溫區的微凸塊開路熱區圖。' },
+          { stage: '3. 規則自動化', task: '當單爐次/載板位開路率超過門檻，YMS 自動對同源在製品執行 Auto-HOLD。' },
+          { stage: '4. AI 閉迴路', task: '依據上游翹曲/溫度特徵提前預測微凸塊風險，動態調整回流參數與壓合壓力。' }
+        ]
+      },
+      testcost: {
+        title: 'OSAT：高階晶片測試項目多、工時與成本攀升',
+        scope: '挑選 1 顆測試工時最長的 AI/HPC 主力晶片，針對非關鍵冗餘掃描與重複漏電測項進行自適應優化。',
+        guardrail: '採取「抽樣雙軌驗證」：初始僅對黃金晶粒啟用減測，並保留 5% 隨機全測樣本監控 DPPM 逃逸率為 0。',
+        phases: [
+          { stage: '1. 資料連通', task: '透過 ECID 將 Fab 關鍵指標與 CP 針測數據傳遞至 FT 測試機台伺服器。' },
+          { stage: '2. 即時監控', task: '分析各測試項失效覆蓋率與相關性，標記可提早剔除的高風險測項。' },
+          { stage: '3. 規則自動化', task: '導入早期失效剔除規則：一旦前段關鍵測項邊界異常即刻終止後續測試。' },
+          { stage: '4. AI 閉迴路', task: '依 AI 品質預測分數即時切換 FT 自適應測試腳本，動態極小化平均測試工時。' }
+        ]
+      }
+    };
+
+    // ---------- Tab Switching ----------
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        tabPanels.forEach(p => {
+          p.classList.toggle('hidden', p.id !== `panel-${target}`);
+        });
+        if (target === 'simulator') {
+          requestAnimationFrame(drawR2RChart);
+        }
+      });
+    });
+
+    // ---------- Tab 1: Matrix Rendering & Filtering ----------
+    let selectedPainId = null;
+
+    function createPainCard(p) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.id = p.id;
+      btn.dataset.active = selectedPainId === p.id ? 'true' : 'false';
+      btn.className = 'pain-card text-left w-full bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5 transition hover:border-[var(--primary)] cursor-pointer';
+      btn.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-[var(--foreground)]">${p.title}</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${p.summary}</p>
+        <div class="pt-1 flex flex-wrap gap-1">
+          ${p.optimizations.map(oid => {
+            const label = oid === 'ecid-yms' ? 'ECID×YMS' : oid === 'vm-r2r' ? 'VM/R2R/PdM' : 'RTD/自適應測試';
+            return `<span class="px-1.5 py-0.5 rounded text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${label}</span>`;
+          }).join('')}
+        </div>
+      `;
+      btn.addEventListener('click', () => selectPainPoint(p.id));
+      return btn;
+    }
+
+    function renderPainLists() {
+      const fabList = document.getElementById('fab-pain-list');
+      const osatList = document.getElementById('osat-pain-list');
+      fabList.innerHTML = '';
+      osatList.innerHTML = '';
+      PAIN_POINTS.filter(p => p.domain === 'fab').forEach(p => fabList.appendChild(createPainCard(p)));
+      PAIN_POINTS.filter(p => p.domain === 'osat').forEach(p => osatList.appendChild(createPainCard(p)));
+    }
+
+    function renderOptimizationCards() {
+      const container = document.getElementById('optimization-cards');
+      const activePain = PAIN_POINTS.find(p => p.id === selectedPainId);
+      container.innerHTML = '';
+
+      OPTIMIZATIONS.forEach(opt => {
+        const isHighlighted = activePain ? activePain.optimizations.includes(opt.id) : false;
+        const isDimmed = activePain ? !isHighlighted : false;
+        const card = document.createElement('div');
+        card.dataset.highlight = isHighlighted ? 'true' : 'false';
+        card.className = `opt-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 transition ${isDimmed ? 'opacity-50' : ''}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--content)] border border-[var(--card-border)]" style="color: ${opt.colorVar}">${opt.badge}</span>
+            ${isHighlighted ? '<span class="text-xs font-semibold text-[var(--primary)]">● 直接對應此痛點</span>' : ''}
+          </div>
+          <h3 class="text-sm font-bold text-[var(--foreground)]">${opt.title}</h3>
+          <ul class="space-y-1 text-xs text-[var(--muted-foreground)] list-disc pl-4">
+            ${opt.points.map(pt => `<li>${pt}</li>`).join('')}
+          </ul>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectPainPoint(id) {
+      selectedPainId = selectedPainId === id ? null : id;
+      const p = PAIN_POINTS.find(item => item.id === selectedPainId);
+
+      document.querySelectorAll('.pain-card').forEach(el => {
+        el.dataset.active = el.dataset.id === selectedPainId ? 'true' : 'false';
+      });
+
+      const badge = document.getElementById('detail-domain-badge');
+      const impact = document.getElementById('detail-impact-tag');
+      const title = document.getElementById('detail-title');
+      const desc = document.getElementById('detail-desc');
+
+      if (p) {
+        badge.textContent = p.domainLabel;
+        impact.textContent = `預期效益：${p.impact}`;
+        title.textContent = `痛點解析：${p.title}`;
+        desc.textContent = p.detail;
+      } else {
+        badge.textContent = '全覽模式';
+        impact.textContent = '選擇左側痛點查看對應解法';
+        title.textContent = '已選取：系統優化總覽';
+        desc.textContent = '透過全流程數據串接（ECID + YMS）、製程與機台智慧化（VM / R2R / PdM）及排程測試加速（RTD + 自適應測試），協同解決先進製程與先進封裝的良率、產能與成本瓶頸。';
+      }
+      renderOptimizationCards();
+    }
+
+    document.getElementById('clear-pain-btn').addEventListener('click', () => {
+      selectedPainId = null;
+      selectPainPoint(null);
+    });
+
+    function setDomainFilter(mode) {
+      const fabGroup = document.getElementById('group-fab');
+      const osatGroup = document.getElementById('group-osat');
+      fabGroup.classList.toggle('hidden', mode === 'osat');
+      osatGroup.classList.toggle('hidden', mode === 'fab');
+
+      ['all', 'fab', 'osat'].forEach(m => {
+        const btn = document.getElementById(`filter-${m}`);
+        const active = m === mode;
+        btn.className = `px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] cursor-pointer ${
+          active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] text-[var(--foreground)]'
+        }`;
+      });
+    }
+
+    document.getElementById('filter-all').addEventListener('click', () => setDomainFilter('all'));
+    document.getElementById('filter-fab').addEventListener('click', () => setDomainFilter('fab'));
+    document.getElementById('filter-osat').addEventListener('click', () => setDomainFilter('osat'));
+
+    // ---------- Tab 2: ECID Traceback Explorer ----------
+    let selectedEcidIdx = 0;
+
+    function badgeStyle(type) {
+      if (type === 'success') return 'color: var(--success); border-color: var(--success);';
+      if (type === 'error') return 'color: var(--error); border-color: var(--error);';
+      if (type === 'warning') return 'color: var(--warning); border-color: var(--warning);';
+      return 'color: var(--primary); border-color: var(--primary);';
+    }
+
+    function renderEcidExplorer() {
+      const list = document.getElementById('ecid-list');
+      list.innerHTML = '';
+
+      ECID_SAMPLES.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.selected = idx === selectedEcidIdx ? 'true' : 'false';
+        btn.className = 'ecid-row w-full text-left p-3 rounded-lg border border-[var(--card-border)] transition hover:border-[var(--primary)] space-y-1 cursor-pointer';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-bold text-[var(--foreground)]">${item.id}</span>
+            <span class="px-2 py-0.5 rounded-full text-xs border bg-[var(--card)]" style="${badgeStyle(item.statusType)}">${item.status.split('（')[0]}</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)]">${item.lot}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${item.summary}</div>
+        `;
+        btn.addEventListener('click', () => {
+          selectedEcidIdx = idx;
+          renderEcidExplorer();
+        });
+        list.appendChild(btn);
+      });
+
+      const current = ECID_SAMPLES[selectedEcidIdx];
+      document.getElementById('ecid-detail-id').textContent = `${current.id} ・ ${current.lot}`;
+      const statusEl = document.getElementById('ecid-detail-status');
+      statusEl.textContent = current.status;
+      statusEl.setAttribute('style', `${badgeStyle(current.statusType)} background-color: var(--content); border: 1px solid;`);
+
+      const timeline = document.getElementById('ecid-timeline');
+      timeline.innerHTML = current.steps.map(s => `
+        <div class="flex items-start gap-3 bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3">
+          <span class="px-2 py-0.5 rounded text-xs font-semibold border shrink-0 bg-[var(--card)]" style="${badgeStyle(s.type)}">${s.tag}</span>
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold text-[var(--foreground)]">${s.stage}</div>
+            <div class="text-xs text-[var(--muted-foreground)] leading-relaxed">${s.detail}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const actionBox = document.getElementById('ecid-yms-action');
+      actionBox.setAttribute('style', `${badgeStyle(current.statusType)} background-color: var(--content);`);
+      actionBox.innerHTML = `<span class="font-bold text-[var(--foreground)]">系統自動處置：</span><span class="text-[var(--foreground)]">${current.ymsAction}</span>`;
+    }
+
+    // ---------- Tab 3: VM/R2R/PdM Canvas Simulator & RTD ----------
+    const driftSlider = document.getElementById('drift-slider');
+    const r2rToggle = document.getElementById('r2r-toggle');
+    const pdmToggle = document.getElementById('pdm-toggle');
+
+    function getThemeColor(varName, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      return val || fallback;
+    }
+
+    function drawR2RChart() {
+      const canvas = document.getElementById('r2r-chart');
+      if (!canvas || canvas.offsetParent === null) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const drift = parseFloat(driftSlider.value);
+      const useR2R = r2rToggle.checked;
+      const usePdM = pdmToggle.checked;
+
+      document.getElementById('drift-val').textContent =
+        drift < 1.0 ? `輕微 (${drift.toFixed(1)}x)` : drift <= 1.6 ? `中等 (${drift.toFixed(1)}x)` : `劇烈 (${drift.toFixed(1)}x)`;
+
+      const batches = 24;
+      const rawSeries = [];
+      const ctrlSeries = [];
+      let r2rOffset = 0;
+      let inSpecCount = 0;
+
+      for (let i = 0; i < batches; i++) {
+        const rawDrift = (i * 0.11 * drift) + Math.sin(i * 0.7) * 0.22;
+        const actualRaw = (i >= 15 && usePdM) ? ((i - 15) * 0.11 * drift + Math.sin(i * 0.7) * 0.22) : rawDrift;
+        rawSeries.push(actualRaw);
+
+        const controlled = useR2R ? (actualRaw + r2rOffset) : actualRaw;
+        ctrlSeries.push(controlled);
+        if (Math.abs(controlled) <= 1.0) inSpecCount++;
+
+        if (useR2R) {
+          r2rOffset -= controlled * 0.78;
+          if (usePdM && i === 14) r2rOffset = 0;
+        }
+      }
+
+      const cGrid = getThemeColor('--card-border', '#444');
+      const cText = getThemeColor('--muted-foreground', '#888');
+      const cRaw = getThemeColor('--warning', '#f59e0b');
+      const cCtrl = getThemeColor('--primary', '#3b82f6');
+      const cSpec = getThemeColor('--error', '#ef4444');
+      const cSuccess = getThemeColor('--success', '#22c55e');
+
+      const padL = 42, padR = 16, padT = 22, padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const minY = -1.6, maxY = 3.2;
+
+      const xOf = idx => padL + (idx / (batches - 1)) * plotW;
+      const yOf = val => padT + ((maxY - val) / (maxY - minY)) * plotH;
+
+      ctx.strokeStyle = cGrid;
+      ctx.lineWidth = 1;
+      [0, 1, -1, 2].forEach(v => {
+        const y = yOf(v);
+        ctx.beginPath();
+        ctx.setLineDash(v === 0 ? [3, 3] : [2, 4]);
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+      });
+
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = cSpec;
+      [1.0, -1.0].forEach(limit => {
+        const y = yOf(limit);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      if (usePdM) {
+        const px = xOf(15);
+        ctx.strokeStyle = cSuccess;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, h - padB);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = cSuccess;
+        ctx.font = '11px sans-serif';
+        ctx.fillText('PdM 預防保養點', px + 4, padT + 12);
+      }
+
+      ctx.fillStyle = cText;
+      ctx.font = '11px sans-serif';
+      ctx.fillText('CD 偏移 (nm)', 4, 14);
+      ctx.fillText('+1.0 USL', 4, yOf(1.0) + 4);
+      ctx.fillText('0.0', 18, yOf(0) + 4);
+      ctx.fillText('-1.0 LSL', 4, yOf(-1.0) + 4);
+      ctx.fillText('Batch 1', padL, h - 8);
+      ctx.fillText('Batch 24', w - padR - 46, h - 8);
+
+      ctx.strokeStyle = cRaw;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      rawSeries.forEach((v, i) => {
+        const x = xOf(i), y = Math.max(padT, Math.min(h - padB, yOf(v)));
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = cCtrl;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctrlSeries.forEach((v, i) => {
+        const x = xOf(i), y = Math.max(padT, Math.min(h - padB, yOf(v)));
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = cRaw;
+      ctx.fillRect(w - 235, 6, 10, 3);
+      ctx.fillStyle = cText;
+      ctx.fillText('無控制原始漂移', w - 220, 11);
+
+      ctx.fillStyle = cCtrl;
+      ctx.fillRect(w - 115, 6, 10, 3);
+      ctx.fillStyle = cText;
+      ctx.fillText('VM+R2R 補償', w - 100, 11);
+
+      const yieldPct = Math.min(99.6, Math.max(62.0, (inSpecCount / batches) * 100 - (useR2R ? 0 : drift * 4)));
+      const yieldEl = document.getElementById('sim-yield');
+      yieldEl.textContent = `${yieldPct.toFixed(1)}%`;
+      yieldEl.style.color = yieldPct >= 95 ? 'var(--success)' : yieldPct >= 85 ? 'var(--warning)' : 'var(--error)';
+
+      document.getElementById('sim-metrology').textContent = useR2R ? '-42%（VM 替代抽檢）' : '0%（全依賴物理量測）';
+      const pdmEl = document.getElementById('sim-pdm-status');
+      if (usePdM) {
+        pdmEl.textContent = drift > 1.8 ? 'RUL 18h ・ 建議排程清腔' : 'RUL 86h ・ 健康運行';
+        pdmEl.style.color = drift > 1.8 ? 'var(--warning)' : 'var(--success)';
+      } else {
+        pdmEl.textContent = '無預警 ・ 非計畫停機風險高';
+        pdmEl.style.color = 'var(--error)';
+      }
+    }
+
+    [driftSlider, r2rToggle, pdmToggle].forEach(el => {
+      el.addEventListener('input', drawR2RChart);
+      el.addEventListener('change', drawR2RChart);
+    });
+    window.addEventListener('themechange', drawR2RChart);
+    window.addEventListener('resize', drawR2RChart);
+
+    const rtdToggle = document.getElementById('rtd-toggle');
+    const adaptiveToggle = document.getElementById('adaptive-toggle');
+
+    function updateSchedulingMetrics() {
+      const rtd = rtdToggle.checked;
+      const adp = adaptiveToggle.checked;
+
+      const queueHrs = rtd ? 1.8 : 4.3;
+      const qtimePct = rtd ? 0.6 : 4.8;
+      const testSec = adp ? 64 : 94;
+      const scrapWidth = (rtd && adp) ? 14 : (rtd || adp) ? 45 : 85;
+
+      document.getElementById('metric-queue-txt').textContent = rtd ? `${queueHrs} 小時 (-58%)` : `${queueHrs} 小時 (基準線)`;
+      document.getElementById('bar-queue').style.width = `${(queueHrs / 5) * 100}%`;
+
+      const qEl = document.getElementById('metric-qtime-txt');
+      qEl.textContent = `${qtimePct}%`;
+      qEl.style.color = rtd ? 'var(--success)' : 'var(--error)';
+      document.getElementById('bar-qtime').style.width = `${Math.min(100, qtimePct * 16)}%`;
+      document.getElementById('bar-qtime').style.backgroundColor = rtd ? 'var(--success)' : 'var(--error)';
+
+      document.getElementById('metric-testtime-txt').textContent = adp ? `${testSec} 秒 (-32%)` : `${testSec} 秒 (全項測試)`;
+      document.getElementById('bar-testtime').style.width = `${(testSec / 100) * 100}%`;
+
+      document.getElementById('metric-scrap-txt').textContent = adp ? '極低（早期攔截率 91%）' : '偏高（不良品進入全測）';
+      document.getElementById('bar-scrap').style.width = `${scrapWidth}%`;
+    }
+
+    rtdToggle.addEventListener('change', updateSchedulingMetrics);
+    adaptiveToggle.addEventListener('change', updateSchedulingMetrics);
+
+    // ---------- Tab 4: Phased Rollout & MVP Planner ----------
+    function renderStages() {
+      const container = document.getElementById('stage-cards');
+      container.innerHTML = STAGES.map(st => `
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded text-xs font-bold bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">${st.num}</span>
+              <span class="text-xs text-[var(--muted-foreground)]">${st.mode}</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-[var(--foreground)]">${st.title}</h3>
+              <div class="text-xs text-[var(--muted-foreground)]">${st.sub}</div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${st.desc}</p>
+          </div>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs">
+            <span class="font-semibold text-[var(--success)]">階段驗收：</span>
+            <span class="text-[var(--foreground)]">${st.deliverable}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderMvpPlan() {
+      const key = document.getElementById('mvp-select').value;
+      const plan = MVP_PLANS[key];
+      const out = document.getElementById('mvp-output');
+
+      out.innerHTML = `
+        <div class="lg:col-span-5 bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4 space-y-3">
+          <div>
+            <span class="text-xs font-semibold text-[var(--primary)]">MVP 聚焦範圍</span>
+            <h4 class="text-sm font-bold text-[var(--foreground)] mt-0.5">${plan.title}</h4>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">${plan.scope}</p>
+          </div>
+          <div class="pt-3 border-t border-[var(--card-border)]">
+            <span class="text-xs font-semibold text-[var(--warning)]">安全防護機制（先建議、後自動）</span>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">${plan.guardrail}</p>
+          </div>
+        </div>
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${plan.phases.map(ph => `
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1">
+              <div class="text-xs font-bold text-[var(--primary)]">${ph.stage}</div>
+              <p class="text-xs text-[var(--foreground)] leading-relaxed">${ph.task}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.getElementById('mvp-select').addEventListener('change', renderMvpPlan);
+
+    // ---------- Init ----------
+    renderPainLists();
+    renderOptimizationCards();
+    renderEcidExplorer();
+    updateSchedulingMetrics();
+    renderStages();
+    renderMvpPlan();
+  </script>
+</body>
+</html>

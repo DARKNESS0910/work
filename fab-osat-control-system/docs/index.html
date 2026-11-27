@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fab & OSAT 全流程閉迴路可操控系統 | SemiControl OS</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Command Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">SC</div>
+        <div>
+          <h1>Fab &amp; OSAT 智慧製造閉迴路可操控系統</h1>
+          <p class="subtitle">ECID 全流程串接 · YMS 自動扣留 · VM/R2R 動態補償 · PdM 預測維護 · RTD 派工 · 自適應測試</p>
+        </div>
+      </div>
+
+      <div class="sim-controls">
+        <span class="tick-pill" id="tickBadge">TICK #0</span>
+        <button class="btn btn-secondary" id="btnStep" title="單步推進模擬">單步推進</button>
+        <button class="btn btn-primary" id="btnAutoTick">自動運行：ON</button>
+        <select id="faultSelect" class="select-input" aria-label="異常情境選擇">
+          <option value="LITHO_DRIFT">故障注入：EUV 微影漂移</option>
+          <option value="CTE_WARPAGE">故障注入：CTE 異質封裝翹曲</option>
+          <option value="POWER_THERMAL">故障注入：高功耗散熱瓶頸</option>
+          <option value="QTIME_CRISIS">故障注入：瓶頸排隊 Q-Time 危機</option>
+        </select>
+        <button class="btn btn-danger" id="btnInjectFault">注入異常</button>
+        <button class="btn btn-ghost" id="btnReset">重置系統</button>
+      </div>
+    </header>
+
+    <!-- 4-Stage Rollout Maturity & MVP Focus Bar -->
+    <section class="control-strip">
+      <div class="stage-bar">
+        <span class="strip-label">分階段落地控制</span>
+        <div class="stage-buttons" id="stageButtons"></div>
+      </div>
+      <div class="mvp-bar">
+        <span class="strip-label">MVP 聚焦</span>
+        <select id="mvpSelect" class="select-input"></select>
+      </div>
+    </section>
+
+    <div class="stage-banner" id="stageBanner"></div>
+
+    <!-- KPI Overview Strip -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="overview">全廠戰情與趨勢</button>
+      <button class="tab-btn" data-tab="yms">ECID 溯源與 YMS 扣留</button>
+      <button class="tab-btn" data-tab="vm-r2r">VM / R2R / PdM 機台控制</button>
+      <button class="tab-btn" data-tab="rtd-at">RTD 派工與自適應測試</button>
+    </nav>
+
+    <!-- Tab Panels -->
+    <main class="main-content">
+      <!-- Tab 1: Overview -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>良率與封裝翹曲即時趨勢 (Telemetry)</h2>
+              <span class="badge badge-info">即時串流</span>
+            </div>
+            <div class="charts-wrap" id="trendCharts"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>跨國多廠區營運與成本對比 (Fab / OSAT Sites)</h2>
+              <span class="badge">供應鏈韌性</span>
+            </div>
+            <div class="sites-grid" id="sitesGrid"></div>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-header">
+            <h2>即時系統決策與控制稽核日誌 (Control Event Stream)</h2>
+            <span class="badge" id="eventCountBadge">0 筆</span>
+          </div>
+          <div class="event-log" id="eventLogOverview"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: ECID & YMS -->
+      <section class="tab-panel" id="tab-yms">
+        <div class="grid-2-uneven">
+          <div class="card">
+            <div class="card-header">
+              <h2>晶圓圖譜與 ECID 全流程溯源 (Wafer W04)</h2>
+              <div class="ecid-search-wrap">
+                <input type="text" id="ecidSearchInput" class="text-input" placeholder="輸入 ECID 例如 ECID-W04-R1C4" />
+                <button class="btn btn-secondary btn-sm" id="btnSearchEcid">查詢</button>
+              </div>
+            </div>
+            <p class="hint">點擊任一晶粒 (Die) 即可追蹤 Fab 微影 → 蝕刻 → CP 針測 → OSAT 鍵合翹曲 → FT 終測完整履歷。</p>
+            <div class="wafer-layout">
+              <div class="wafer-map" id="waferMap"></div>
+              <div class="ecid-detail" id="ecidDetail"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>YMS 跨站異常扣留規則設定 (Auto-HOLD)</h2>
+            </div>
+            <form id="ymsRulesForm" class="rules-form">
+              <label>
+                <span>最低良率門檻 (%)</span>
+                <input type="number" step="0.5" id="ruleMinYield" />
+              </label>
+              <label>
+                <span>最大封裝翹曲上限 (µm)</span>
+                <input type="number" step="1" id="ruleMaxWarpage" />
+              </label>
+              <label>
+                <span>最大功耗密度上限 (W/cm²)</span>
+                <input type="number" step="1" id="ruleMaxPower" />
+              </label>
+              <label>
+                <span>最大微凸塊開路率 (ppm)</span>
+                <input type="number" step="5" id="ruleMaxBump" />
+              </label>
+              <button type="submit" class="btn btn-primary">套用 YMS 規則</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-header">
+            <h2>在製批次 (Lots) 良率與異常扣留控制台</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="lotsTable"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: VM / R2R / PdM -->
+      <section class="tab-panel" id="tab-vm-r2r">
+        <div class="tools-grid" id="toolsGrid"></div>
+      </section>
+
+      <!-- Tab 4: RTD & Adaptive Testing -->
+      <section class="tab-panel" id="tab-rtd-at">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>即時派工 (RTD) 與 Q-Time 瓶頸管理</h2>
+              <select id="rtdPolicySelect" class="select-input">
+                <option value="FIFO">FIFO 先進先出</option>
+                <option value="QTIME_FIRST">Q-Time 剩餘最短優先</option>
+                <option value="AI_BOTTLENECK_AWARE">AI 瓶頸與機台健康避險派工</option>
+              </select>
+            </div>
+            <div class="rtd-queue" id="rtdQueue"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>自適應測試與早期失效剔除 (Adaptive Testing)</h2>
+              <span class="badge badge-success" id="atSavingsBadge">省時 0%</span>
+            </div>
+            <div class="at-controls" id="atControls"></div>
+            <div class="at-breakdown" id="atBreakdown"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="./engine/constants.js"></script>
+  <script src="./engine/simulator.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

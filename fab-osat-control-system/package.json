@@ -1,0 +1,23 @@
+{
+  "name": "fab-osat-control-system",
+  "version": "1.0.0",
+  "description": "Controllable Fab & OSAT Smart Manufacturing Closed-Loop Control System (ECID/YMS, VM/R2R, PdM, RTD, Adaptive Test)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "build:pages": "node scripts/build-pages.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "semiconductor",
+    "fab",
+    "osat",
+    "yms",
+    "ecid",
+    "r2r",
+    "pdm",
+    "rtd",
+    "adaptive-test"
+  ],
+  "license": "MIT"
+}
